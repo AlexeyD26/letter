@@ -1,0 +1,91 @@
+@use '@/shared/styles/variables' as variables;
+
+.page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: variables.$space-md;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: variables.$space-md;
+}
+
+.sidebar {
+  padding: variables.$space-sm;
+}
+
+.logo {
+  margin-bottom: variables.$space-lg;
+  padding-inline: variables.$space-sm;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.composeButton {
+  width: 100%;
+  margin-bottom: variables.$space-lg;
+  padding: 12px variables.$space-md;
+  border: 0;
+  border-radius: variables.$border-radius;
+  color: variables.$color-surface;
+  background-color: variables.$color-accent;
+  opacity: 0.6;
+}
+
+.folders {
+  display: grid;
+  gap: variables.$space-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder {
+  display: block;
+  width: 100%;
+  padding: 10px variables.$space-md;
+  border: 0;
+  border-radius: variables.$border-radius;
+  color: variables.$color-muted;
+  background-color: transparent;
+  text-align: left;
+}
+
+.activeFolder {
+  color: variables.$color-accent;
+  background-color: variables.$color-accent-light;
+  font-weight: 500;
+}
+
+.mailbox {
+  min-width: 0;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius;
+  background-color: variables.$color-surface;
+}
+
+.header {
+  padding: variables.$space-lg;
+  border-bottom: 1px solid variables.$color-border;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .page {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .folders {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .mailbox {
+    min-height: 360px;
+  }
+}

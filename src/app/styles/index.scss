@@ -1,8 +1,10 @@
+@use '@/shared/styles/variables' as variables;
+
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  color: #202124;
-  background-color: #f6f7f9;
+  color: variables.$color-text;
+  background-color: variables.$color-background;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
