@@ -2,51 +2,75 @@
 
 .page {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: variables.$space-md;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: variables.$space-lg;
+  max-width: 1600px;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: variables.$space-md;
+  margin: 0 auto;
+  padding: variables.$space-lg;
 }
 
 .sidebar {
-  padding: variables.$space-sm;
+  padding-top: variables.$space-sm;
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: variables.$space-lg;
   padding-inline: variables.$space-sm;
   font-size: 24px;
   font-weight: 600;
 }
 
+.logoIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: variables.$border-radius;
+  color: variables.$color-surface;
+  background-color: variables.$color-accent;
+}
+
 .composeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: variables.$space-sm;
   width: 100%;
-  margin-bottom: variables.$space-lg;
+  margin-bottom: 32px;
   padding: 12px variables.$space-md;
   border: 0;
   border-radius: variables.$border-radius;
   color: variables.$color-surface;
   background-color: variables.$color-accent;
+  font-size: 14px;
+  font-weight: 500;
   opacity: 0.6;
 }
 
 .folders {
   display: grid;
-  gap: variables.$space-sm;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .folder {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  padding: 10px variables.$space-md;
+  padding: 12px variables.$space-md;
   border: 0;
   border-radius: variables.$border-radius;
   color: variables.$color-muted;
   background-color: transparent;
+  font-size: 14px;
   text-align: left;
 }
 
@@ -57,6 +81,8 @@
 }
 
 .mailbox {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border: 1px solid variables.$color-border;
   border-radius: variables.$border-radius;
@@ -64,20 +90,117 @@
 }
 
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: variables.$space-md;
   padding: variables.$space-lg;
   border-bottom: 1px solid variables.$color-border;
 }
 
 .title {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
 }
 
-@media (max-width: 640px) {
+.search {
+  display: flex;
+  align-items: center;
+  gap: variables.$space-sm;
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 12px;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius;
+  color: variables.$color-muted;
+  background-color: variables.$color-background;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font-size: 14px;
+
+    &::placeholder {
+      color: variables.$color-muted;
+      opacity: 1;
+    }
+  }
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 48px variables.$space-lg;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: variables.$space-md;
+  place-items: center;
+  border-radius: variables.$border-radius;
+  color: variables.$color-accent;
+  background-color: variables.$color-accent-light;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.emptyDescription {
+  max-width: 320px;
+  margin: variables.$space-sm 0 0;
+  color: variables.$color-muted;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
   .page {
     grid-template-columns: 1fr;
     align-content: start;
+    gap: variables.$space-md;
+    padding: 12px;
+  }
+
+  .sidebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: variables.$space-md;
+    padding-top: 0;
+
+    nav {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .logo {
+    gap: variables.$space-sm;
+    margin-bottom: 0;
+    padding-inline: 0;
+    font-size: 22px;
+  }
+
+  .composeButton {
+    width: auto;
+    margin-bottom: 0;
+    padding: 10px 12px;
   }
 
   .folders {
@@ -85,7 +208,23 @@
     flex-wrap: wrap;
   }
 
-  .mailbox {
-    min-height: 360px;
+  .folder {
+    gap: variables.$space-sm;
+    padding: 10px 12px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: variables.$space-md;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .emptyState {
+    min-height: 280px;
+    padding: 32px variables.$space-md;
   }
 }
