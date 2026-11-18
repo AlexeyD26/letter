@@ -135,6 +135,117 @@
   }
 }
 
+.emailList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto;
+  grid-template-areas: 'sender content date';
+  align-items: start;
+  gap: variables.$space-md;
+  width: 100%;
+  padding: variables.$space-md variables.$space-lg;
+  border: 0;
+  border-bottom: 1px solid variables.$color-border;
+  color: inherit;
+  background-color: transparent;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: variables.$color-background;
+  }
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: -2px;
+  }
+}
+
+.emailSender {
+  grid-area: sender;
+  font-weight: 500;
+}
+
+.emailContent {
+  grid-area: content;
+}
+
+.emailSubject {
+  display: block;
+  font-weight: 600;
+}
+
+.emailPreview {
+  display: block;
+  margin-top: 2px;
+  color: variables.$color-muted;
+}
+
+.emailSender,
+.emailSubject,
+.emailPreview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emailDate {
+  grid-area: date;
+  color: variables.$color-muted;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.reader {
+  padding: variables.$space-lg;
+  overflow-wrap: anywhere;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: variables.$space-sm;
+  margin-bottom: variables.$space-lg;
+  padding: variables.$space-sm 12px;
+  border: 0;
+  border-radius: variables.$border-radius;
+  color: variables.$color-accent;
+  background-color: variables.$color-accent-light;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: 2px;
+  }
+}
+
+.readerSubject {
+  margin: 0 0 variables.$space-sm;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.readerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: variables.$space-sm variables.$space-md;
+  font-size: 14px;
+}
+
+.readerBody {
+  max-width: 70ch;
+  margin: variables.$space-lg 0 0;
+  white-space: pre-wrap;
+}
+
 .emptyState {
   display: flex;
   flex: 1;
@@ -161,13 +272,6 @@
   margin: 0;
   font-size: 18px;
   font-weight: 500;
-}
-
-.emptyDescription {
-  max-width: 320px;
-  margin: variables.$space-sm 0 0;
-  color: variables.$color-muted;
-  font-size: 14px;
 }
 
 @media (max-width: 720px) {
@@ -221,6 +325,19 @@
 
   .search {
     max-width: none;
+  }
+
+  .emailRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'sender date'
+      'content content';
+    gap: 4px variables.$space-sm;
+    padding-inline: variables.$space-md;
+  }
+
+  .reader {
+    padding: variables.$space-md;
   }
 
   .emptyState {
