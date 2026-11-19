@@ -80,6 +80,18 @@
   font-weight: 500;
 }
 
+.unreadCount {
+  min-width: 22px;
+  margin-inline-start: auto;
+  padding-inline: 6px;
+  border-radius: variables.$border-radius;
+  color: variables.$color-surface;
+  background-color: variables.$color-accent;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
 .mailbox {
   display: flex;
   flex-direction: column;
@@ -143,7 +155,7 @@
 
 .emailRow {
   display: grid;
-  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 176px) minmax(0, 1fr) auto;
   grid-template-areas: 'sender content date';
   align-items: start;
   gap: variables.$space-md;
@@ -168,8 +180,27 @@
 }
 
 .emailSender {
+  position: relative;
   grid-area: sender;
+  padding-inline-start: 14px;
   font-weight: 500;
+}
+
+.emailRow[data-unread] {
+  .emailSender,
+  .emailSubject {
+    font-weight: 700;
+  }
+}
+
+.unreadDot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: variables.$color-accent;
 }
 
 .emailContent {
@@ -207,11 +238,17 @@
   overflow-wrap: anywhere;
 }
 
-.backButton {
+.readerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: variables.$space-sm;
+  margin-bottom: variables.$space-lg;
+}
+
+.readerButton {
   display: inline-flex;
   align-items: center;
   gap: variables.$space-sm;
-  margin-bottom: variables.$space-lg;
   padding: variables.$space-sm 12px;
   border: 0;
   border-radius: variables.$border-radius;
