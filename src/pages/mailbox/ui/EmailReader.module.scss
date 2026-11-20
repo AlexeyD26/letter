@@ -1,0 +1,63 @@
+@use '@/shared/styles/variables' as variables;
+
+.reader {
+  padding: variables.$space-lg;
+  overflow-wrap: anywhere;
+}
+
+.readerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: variables.$space-sm;
+  margin-bottom: variables.$space-lg;
+}
+
+.readerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: variables.$space-sm;
+  padding: variables.$space-sm 12px;
+  border: 0;
+  border-radius: variables.$border-radius;
+  color: variables.$color-accent;
+  background-color: variables.$color-accent-light;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: 2px;
+  }
+}
+
+.readerSubject {
+  margin: 0 0 variables.$space-sm;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.readerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: variables.$space-sm variables.$space-md;
+  font-size: 14px;
+}
+
+.readerBody {
+  max-width: 70ch;
+  margin: variables.$space-lg 0 0;
+  white-space: pre-wrap;
+}
+
+.emailDate {
+  color: variables.$color-muted;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: variables.$mobile-breakpoint) {
+  .reader {
+    padding: variables.$space-md;
+  }
+}

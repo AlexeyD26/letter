@@ -32,3 +32,5 @@ export const demoEmails = [
     unread: false,
   },
 ]
+
+export type DemoEmail = (typeof demoEmails)[number]

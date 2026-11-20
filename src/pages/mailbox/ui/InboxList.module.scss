@@ -1,0 +1,131 @@
+@use '@/shared/styles/variables' as variables;
+
+.emailList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 176px) minmax(0, 1fr) auto;
+  grid-template-areas: 'sender content date';
+  align-items: start;
+  gap: variables.$space-md;
+  width: 100%;
+  padding: variables.$space-md variables.$space-lg;
+  border: 0;
+  border-bottom: 1px solid variables.$color-border;
+  color: inherit;
+  background-color: transparent;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: variables.$color-background;
+  }
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: -2px;
+  }
+}
+
+.emailSender {
+  position: relative;
+  grid-area: sender;
+  padding-inline-start: 14px;
+  font-weight: 500;
+}
+
+.emailRow[data-unread] {
+  .emailSender,
+  .emailSubject {
+    font-weight: 700;
+  }
+}
+
+.unreadDot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: variables.$color-accent;
+}
+
+.emailContent {
+  grid-area: content;
+}
+
+.emailSubject {
+  display: block;
+  font-weight: 600;
+}
+
+.emailPreview {
+  display: block;
+  margin-top: 2px;
+  color: variables.$color-muted;
+}
+
+.emailSender,
+.emailSubject,
+.emailPreview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emailDate {
+  grid-area: date;
+  color: variables.$color-muted;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 48px variables.$space-lg;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: variables.$space-md;
+  place-items: center;
+  border-radius: variables.$border-radius;
+  color: variables.$color-accent;
+  background-color: variables.$color-accent-light;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+@media (max-width: variables.$mobile-breakpoint) {
+  .emailRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'sender date'
+      'content content';
+    gap: 4px variables.$space-sm;
+    padding-inline: variables.$space-md;
+  }
+
+  .emptyState {
+    min-height: 280px;
+    padding: 32px variables.$space-md;
+  }
+}
