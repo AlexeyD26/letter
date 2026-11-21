@@ -47,6 +47,11 @@
   color: variables.$color-muted;
   background-color: variables.$color-background;
 
+  &:focus-within {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: 1px;
+  }
+
   svg {
     flex-shrink: 0;
   }
@@ -58,6 +63,10 @@
     border: 0;
     background-color: transparent;
     font-size: 14px;
+
+    &:focus {
+      outline: none;
+    }
 
     &::placeholder {
       color: variables.$color-muted;

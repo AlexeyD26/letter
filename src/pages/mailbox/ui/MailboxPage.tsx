@@ -12,10 +12,23 @@ export function MailboxPage() {
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
   const selectedEmail = demoEmails.find((email) => email.id === selectedEmailId)
   const [unreadEmailIds, setUnreadEmailIds] = useState(loadUnreadEmailIds)
+  const [searchQuery, setSearchQuery] = useState('')
+  const searchTerm = searchQuery.trim().toLowerCase()
+  const visibleEmails = demoEmails.filter(
+    (email) =>
+      email.sender.toLowerCase().includes(searchTerm) ||
+      email.subject.toLowerCase().includes(searchTerm),
+  )
 
   useEffect(() => {
     saveUnreadEmailIds(unreadEmailIds)
   }, [unreadEmailIds])
+
+  function updateSearch(query: string) {
+    setSearchQuery(query)
+    setSelectedEmailId(null)
+    setFocusEmailId(null)
+  }
 
   function openEmail(id: number) {
     setSelectedEmailId(id)
@@ -40,13 +53,14 @@ export function MailboxPage() {
       <main className={styles.mailbox}>
         <header className={styles.header}>
           <h1 className={styles.title}>Входящие</h1>
-          <div className={styles.search}>
+          <div className={styles.search} role="search">
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
               aria-label="Поиск по почте"
-              placeholder="Поиск по почте"
-              disabled
+              placeholder="Отправитель или тема"
+              value={searchQuery}
+              onChange={(event) => updateSearch(event.target.value)}
             />
           </div>
         </header>
@@ -58,7 +72,8 @@ export function MailboxPage() {
           />
         ) : (
           <InboxList
-            emails={demoEmails}
+            emails={visibleEmails}
+            emptyMessage={searchTerm ? 'Ничего не найдено' : 'Писем пока нет'}
             unreadEmailIds={unreadEmailIds}
             focusEmailId={focusEmailId}
             onOpen={openEmail}

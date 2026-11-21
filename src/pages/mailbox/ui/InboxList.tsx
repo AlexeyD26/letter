@@ -5,6 +5,7 @@ import styles from './InboxList.module.scss'
 
 type InboxListProps = {
   emails: DemoEmail[]
+  emptyMessage: string
   unreadEmailIds: number[]
   focusEmailId: number | null
   onOpen: (id: number) => void
@@ -12,6 +13,7 @@ type InboxListProps = {
 
 export function InboxList({
   emails,
+  emptyMessage,
   unreadEmailIds,
   focusEmailId,
   onOpen,
@@ -22,7 +24,7 @@ export function InboxList({
         <span className={styles.emptyIcon}>
           <Inbox size={32} strokeWidth={1.5} aria-hidden="true" />
         </span>
-        <h2 className={styles.emptyTitle}>Писем пока нет</h2>
+        <h2 className={styles.emptyTitle}>{emptyMessage}</h2>
       </div>
     )
   }
