@@ -35,7 +35,8 @@ export function EmailList({
   return (
     <ul className={styles.emailList} aria-label={folderTitle}>
       {emails.map((email) => {
-        const isUnread = unreadEmailIds.includes(email.id)
+        const isUnread =
+          email.folder === 'inbox' && unreadEmailIds.includes(email.id)
 
         return (
           <li key={email.id}>
@@ -54,12 +55,14 @@ export function EmailList({
                     aria-label="Непрочитанное письмо"
                   />
                 )}
-                {getEmailContact(email)}
+                {getEmailContact(email) || 'Без получателя'}
               </span>
               <span className={styles.emailContent}>
-                <span className={styles.emailSubject}>{email.subject}</span>
+                <span className={styles.emailSubject}>
+                  {email.subject || 'Без темы'}
+                </span>
                 <span className={styles.emailPreview}>
-                  {email.body.split('\n')[0]}
+                  {email.body.trimStart().split('\n')[0]}
                 </span>
               </span>
               <time className={styles.emailDate} dateTime={email.date}>

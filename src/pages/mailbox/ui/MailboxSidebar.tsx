@@ -11,12 +11,14 @@ const folders = [
 type MailboxSidebarProps = {
   activeFolder: MailFolder
   unreadCount: number
+  onCompose: () => void
   onSelectFolder: (folder: MailFolder) => void
 }
 
 export function MailboxSidebar({
   activeFolder,
   unreadCount,
+  onCompose,
   onSelectFolder,
 }: MailboxSidebarProps) {
   return (
@@ -27,7 +29,11 @@ export function MailboxSidebar({
         </span>
         Letter
       </div>
-      <button className={styles.composeButton} type="button" disabled>
+      <button
+        className={styles.composeButton}
+        type="button"
+        onClick={onCompose}
+      >
         <Plus size={18} aria-hidden="true" />
         Написать
       </button>

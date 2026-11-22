@@ -38,7 +38,16 @@
   background-color: variables.$color-accent;
   font-size: 14px;
   font-weight: 500;
-  opacity: 0.6;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: 2px;
+  }
 }
 
 .folders {
