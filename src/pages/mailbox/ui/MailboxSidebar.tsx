@@ -1,11 +1,24 @@
 import { FileText, Inbox, Mail, Plus, Send } from 'lucide-react'
+import { folderTitles, type MailFolder } from '../model/mailFolders'
 import styles from './MailboxSidebar.module.scss'
 
+const folders = [
+  { id: 'inbox', Icon: Inbox },
+  { id: 'sent', Icon: Send },
+  { id: 'drafts', Icon: FileText },
+] as const
+
 type MailboxSidebarProps = {
+  activeFolder: MailFolder
   unreadCount: number
+  onSelectFolder: (folder: MailFolder) => void
 }
 
-export function MailboxSidebar({ unreadCount }: MailboxSidebarProps) {
+export function MailboxSidebar({
+  activeFolder,
+  unreadCount,
+  onSelectFolder,
+}: MailboxSidebarProps) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.logo}>
@@ -20,36 +33,28 @@ export function MailboxSidebar({ unreadCount }: MailboxSidebarProps) {
       </button>
       <nav aria-label="Почтовые папки">
         <ul className={styles.folders}>
-          <li>
-            <span
-              className={`${styles.folder} ${styles.activeFolder}`}
-              aria-current="page"
-            >
-              <Inbox size={18} aria-hidden="true" />
-              Входящие
-              {unreadCount > 0 && (
-                <span
-                  className={styles.unreadCount}
-                  role="img"
-                  aria-label={'Непрочитанных писем — ' + unreadCount}
-                >
-                  {unreadCount}
-                </span>
-              )}
-            </span>
-          </li>
-          <li>
-            <button className={styles.folder} type="button" disabled>
-              <Send size={18} aria-hidden="true" />
-              Отправленные
-            </button>
-          </li>
-          <li>
-            <button className={styles.folder} type="button" disabled>
-              <FileText size={18} aria-hidden="true" />
-              Черновики
-            </button>
-          </li>
+          {folders.map(({ id, Icon }) => (
+            <li key={id}>
+              <button
+                className={styles.folder}
+                type="button"
+                aria-current={activeFolder === id ? 'page' : undefined}
+                onClick={() => onSelectFolder(id)}
+              >
+                <Icon size={18} aria-hidden="true" />
+                {folderTitles[id]}
+                {id === 'inbox' && unreadCount > 0 && (
+                  <span
+                    className={styles.unreadCount}
+                    role="img"
+                    aria-label={'Непрочитанных писем — ' + unreadCount}
+                  >
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
         </ul>
       </nav>
     </aside>

@@ -1,24 +1,35 @@
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { getEmailContact } from '../lib/getEmailContact'
 import { demoEmails } from '../model/demoEmails'
+import { folderTitles, type MailFolder } from '../model/mailFolders'
 import { loadUnreadEmailIds, saveUnreadEmailIds } from '../model/unreadEmails'
+import { EmailList } from './EmailList'
 import { EmailReader } from './EmailReader'
-import { InboxList } from './InboxList'
 import styles from './MailboxPage.module.scss'
 import { MailboxSidebar } from './MailboxSidebar'
 
 export function MailboxPage() {
+  const [activeFolder, setActiveFolder] = useState<MailFolder>('inbox')
   const [selectedEmailId, setSelectedEmailId] = useState<number | null>(null)
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
-  const selectedEmail = demoEmails.find((email) => email.id === selectedEmailId)
   const [unreadEmailIds, setUnreadEmailIds] = useState(loadUnreadEmailIds)
   const [searchQuery, setSearchQuery] = useState('')
+  const folderTitle = folderTitles[activeFolder]
+  const folderEmails = demoEmails.filter(
+    (email) => email.folder === activeFolder,
+  )
+  const selectedEmail = folderEmails.find(
+    (email) => email.id === selectedEmailId,
+  )
   const searchTerm = searchQuery.trim().toLowerCase()
-  const visibleEmails = demoEmails.filter(
+  const visibleEmails = folderEmails.filter(
     (email) =>
-      email.sender.toLowerCase().includes(searchTerm) ||
+      getEmailContact(email).toLowerCase().includes(searchTerm) ||
       email.subject.toLowerCase().includes(searchTerm),
   )
+  const emptyFolderMessage =
+    activeFolder === 'drafts' ? 'Черновиков пока нет' : 'Писем пока нет'
 
   useEffect(() => {
     saveUnreadEmailIds(unreadEmailIds)
@@ -28,6 +39,17 @@ export function MailboxPage() {
     setSearchQuery(query)
     setSelectedEmailId(null)
     setFocusEmailId(null)
+  }
+
+  function selectFolder(folder: MailFolder) {
+    if (folder === activeFolder) {
+      setSelectedEmailId(null)
+      setFocusEmailId(null)
+      return
+    }
+
+    setActiveFolder(folder)
+    updateSearch('')
   }
 
   function openEmail(id: number) {
@@ -49,16 +71,24 @@ export function MailboxPage() {
 
   return (
     <div className={styles.page}>
-      <MailboxSidebar unreadCount={unreadEmailIds.length} />
+      <MailboxSidebar
+        activeFolder={activeFolder}
+        unreadCount={unreadEmailIds.length}
+        onSelectFolder={selectFolder}
+      />
       <main className={styles.mailbox}>
         <header className={styles.header}>
-          <h1 className={styles.title}>Входящие</h1>
+          <h1 className={styles.title}>{folderTitle}</h1>
           <div className={styles.search} role="search">
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
               aria-label="Поиск по почте"
-              placeholder="Отправитель или тема"
+              placeholder={
+                activeFolder === 'inbox'
+                  ? 'Отправитель или тема'
+                  : 'Получатель или тема'
+              }
               value={searchQuery}
               onChange={(event) => updateSearch(event.target.value)}
             />
@@ -68,12 +98,17 @@ export function MailboxPage() {
           <EmailReader
             email={selectedEmail}
             onClose={() => closeEmail(selectedEmail.id)}
-            onMarkUnread={() => markEmailUnread(selectedEmail.id)}
+            onMarkUnread={
+              activeFolder === 'inbox'
+                ? () => markEmailUnread(selectedEmail.id)
+                : undefined
+            }
           />
         ) : (
-          <InboxList
+          <EmailList
             emails={visibleEmails}
-            emptyMessage={searchTerm ? 'Ничего не найдено' : 'Писем пока нет'}
+            folderTitle={folderTitle}
+            emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
             unreadEmailIds={unreadEmailIds}
             focusEmailId={focusEmailId}
             onOpen={openEmail}

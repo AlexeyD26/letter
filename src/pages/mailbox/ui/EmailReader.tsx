@@ -1,12 +1,13 @@
 import { ArrowLeft } from 'lucide-react'
 import { formatEmailDate } from '../lib/formatEmailDate'
+import { getEmailContact } from '../lib/getEmailContact'
 import type { DemoEmail } from '../model/demoEmails'
 import styles from './EmailReader.module.scss'
 
 type EmailReaderProps = {
   email: DemoEmail
   onClose: () => void
-  onMarkUnread: () => void
+  onMarkUnread?: () => void
 }
 
 export function EmailReader({
@@ -25,17 +26,22 @@ export function EmailReader({
         >
           <ArrowLeft size={16} aria-hidden="true" />К списку
         </button>
-        <button
-          className={styles.readerButton}
-          type="button"
-          onClick={onMarkUnread}
-        >
-          Отметить непрочитанным
-        </button>
+        {onMarkUnread && (
+          <button
+            className={styles.readerButton}
+            type="button"
+            onClick={onMarkUnread}
+          >
+            Отметить непрочитанным
+          </button>
+        )}
       </div>
       <h2 className={styles.readerSubject}>{email.subject}</h2>
       <div className={styles.readerMeta}>
-        <span>{email.sender}</span>
+        <span>
+          {email.folder === 'inbox' ? 'От: ' : 'Кому: '}
+          {getEmailContact(email)}
+        </span>
         <time className={styles.emailDate} dateTime={email.date}>
           {formatEmailDate(email.date)}
         </time>

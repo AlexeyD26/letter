@@ -1,7 +1,8 @@
 import { demoEmails } from './demoEmails'
 
 const storageKey = 'letter.unreadEmailIds'
-const initialUnreadIds = demoEmails
+const inboxEmails = demoEmails.filter((email) => email.folder === 'inbox')
+const initialUnreadIds = inboxEmails
   .filter((email) => email.unread)
   .map((email) => email.id)
 
@@ -15,7 +16,7 @@ export function loadUnreadEmailIds() {
       Array.isArray(savedIds) &&
       savedIds.every((id) => typeof id === 'number')
     ) {
-      return demoEmails
+      return inboxEmails
         .filter((email) => savedIds.includes(email.id))
         .map((email) => email.id)
     }
