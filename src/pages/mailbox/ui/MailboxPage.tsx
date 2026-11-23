@@ -1,14 +1,16 @@
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getEmailContact } from '../lib/getEmailContact'
-import { demoEmails, type DemoEmail } from '../model/demoEmails'
-import {
-  loadDrafts,
-  saveDraft,
-  type Draft,
-  type DraftFields,
-} from '../model/drafts'
+import { demoEmails } from '../model/demoEmails'
 import { folderTitles, type MailFolder } from '../model/mailFolders'
+import {
+  getOutgoingEmails,
+  loadOutgoingEmails,
+  saveOutgoingEmail,
+  type ComposeFields,
+  type OutgoingEmail,
+  type OutgoingFolder,
+} from '../model/outgoingEmails'
 import { loadUnreadEmailIds, saveUnreadEmailIds } from '../model/unreadEmails'
 import { ComposeDialog } from './ComposeDialog'
 import { EmailList } from './EmailList'
@@ -22,18 +24,15 @@ export function MailboxPage() {
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
   const [unreadEmailIds, setUnreadEmailIds] = useState(loadUnreadEmailIds)
   const [searchQuery, setSearchQuery] = useState('')
-  const [drafts, setDrafts] = useState(loadDrafts)
-  const [editingDraft, setEditingDraft] = useState<Draft | 'new' | null>(null)
+  const [outgoing, setOutgoing] = useState(loadOutgoingEmails)
+  const [editingDraft, setEditingDraft] = useState<
+    OutgoingEmail | 'new' | null
+  >(null)
   const folderTitle = folderTitles[activeFolder]
-  const folderEmails =
-    activeFolder === 'drafts'
-      ? drafts.map((draft): DemoEmail => ({
-          ...draft,
-          folder: 'drafts',
-          sender: 'Вы',
-          unread: false,
-        }))
-      : demoEmails.filter((email) => email.folder === activeFolder)
+  const folderEmails = [
+    ...getOutgoingEmails(outgoing, activeFolder),
+    ...demoEmails.filter((email) => email.folder === activeFolder),
+  ]
   const selectedEmail = folderEmails.find(
     (email) => email.id === selectedEmailId,
   )
@@ -69,7 +68,7 @@ export function MailboxPage() {
 
   function openEmail(id: number) {
     if (activeFolder === 'drafts') {
-      setEditingDraft(drafts.find((draft) => draft.id === id) ?? null)
+      setEditingDraft(outgoing.drafts.find((draft) => draft.id === id) ?? null)
       return
     }
 
@@ -89,15 +88,15 @@ export function MailboxPage() {
     closeEmail(id)
   }
 
-  function submitDraft(fields: DraftFields) {
+  function submitEmail(fields: ComposeFields, folder: OutgoingFolder) {
     const draftId = editingDraft === 'new' ? undefined : editingDraft?.id
     try {
-      setDrafts(saveDraft(drafts, fields, draftId))
+      setOutgoing(saveOutgoingEmail(outgoing, fields, folder, draftId))
     } catch {
       return false
     }
 
-    setActiveFolder('drafts')
+    setActiveFolder(folder)
     updateSearch('')
     return true
   }
@@ -152,7 +151,7 @@ export function MailboxPage() {
       {editingDraft && (
         <ComposeDialog
           draft={editingDraft === 'new' ? undefined : editingDraft}
-          onSave={submitDraft}
+          onSubmit={submitEmail}
           onClose={() => setEditingDraft(null)}
         />
       )}

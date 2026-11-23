@@ -1,19 +1,27 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { Draft, DraftFields } from '../model/drafts'
+import type {
+  ComposeFields,
+  OutgoingEmail,
+  OutgoingFolder,
+} from '../model/outgoingEmails'
 import styles from './ComposeDialog.module.scss'
 
 type ComposeDialogProps = {
-  draft?: Draft
-  onSave: (fields: DraftFields) => boolean
+  draft?: OutgoingEmail
+  onSubmit: (fields: ComposeFields, folder: OutgoingFolder) => boolean
   onClose: () => void
 }
 
-export function ComposeDialog({ draft, onSave, onClose }: ComposeDialogProps) {
+export function ComposeDialog({
+  draft,
+  onSubmit,
+  onClose,
+}: ComposeDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [recipient, setRecipient] = useState(draft?.recipient ?? '')
   const [subject, setSubject] = useState(draft?.subject ?? '')
   const [body, setBody] = useState(draft?.body ?? '')
-  const [saveError, setSaveError] = useState(false)
+  const [error, setError] = useState('')
   const isEmpty = !recipient.trim() && !subject.trim() && !body.trim()
 
   useEffect(() => {
@@ -27,18 +35,30 @@ export function ComposeDialog({ draft, onSave, onClose }: ComposeDialogProps) {
     onClose()
   }
 
-  function submitDraft(event: FormEvent<HTMLFormElement>) {
+  function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    const folder =
+      submitter?.getAttribute('value') === 'sent' ? 'sent' : 'drafts'
+    const fields = {
+      recipient: recipient.trim(),
+      subject: subject.trim(),
+      body,
+    }
+
+    if (folder === 'sent' && (!fields.subject || !fields.body.trim())) {
+      setError('Заполни тему и текст письма.')
+      return
+    }
+
     if (isEmpty) {
       return
     }
 
-    if (
-      onSave({ recipient: recipient.trim(), subject: subject.trim(), body })
-    ) {
+    if (onSubmit(fields, folder)) {
       closeDialog()
     } else {
-      setSaveError(true)
+      setError('Не удалось сохранить письмо в браузере.')
     }
   }
 
@@ -52,15 +72,18 @@ export function ComposeDialog({ draft, onSave, onClose }: ComposeDialogProps) {
         closeDialog()
       }}
     >
-      <form className={styles.form} onSubmit={submitDraft}>
+      <form className={styles.form} onSubmit={submitEmail}>
         <h2 className={styles.title} id="compose-title">
           {draft ? 'Редактировать черновик' : 'Новое письмо'}
         </h2>
+        <p className={styles.hint}>
+          Демоотправка сохранит письмо в «Отправленных» в этом браузере.
+        </p>
         <label className={styles.field}>
           Кому
           <input
-            type="text"
-            inputMode="email"
+            type="email"
+            required
             value={recipient}
             onChange={(event) => setRecipient(event.target.value)}
           />
@@ -69,6 +92,7 @@ export function ComposeDialog({ draft, onSave, onClose }: ComposeDialogProps) {
           Тема
           <input
             type="text"
+            required
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
           />
@@ -77,21 +101,31 @@ export function ComposeDialog({ draft, onSave, onClose }: ComposeDialogProps) {
           Сообщение
           <textarea
             rows={5}
+            required
             value={body}
             onChange={(event) => setBody(event.target.value)}
           />
         </label>
-        {saveError && (
+        {error && (
           <p className={styles.error} role="alert">
-            Не удалось сохранить черновик в браузере.
+            {error}
           </p>
         )}
         <div className={styles.actions}>
           <button className={styles.cancel} type="button" onClick={closeDialog}>
             Отмена
           </button>
-          <button className={styles.save} type="submit" disabled={isEmpty}>
+          <button
+            className={styles.save}
+            type="submit"
+            value="drafts"
+            formNoValidate
+            disabled={isEmpty}
+          >
             Сохранить черновик
+          </button>
+          <button className={styles.send} type="submit" value="sent">
+            Отправить
           </button>
         </div>
       </form>
