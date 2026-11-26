@@ -56,7 +56,7 @@ export function ComposeDialog({
     }
 
     if (onSubmit(fields, folder)) {
-      closeDialog()
+      dialogRef.current?.close()
     } else {
       setError('Не удалось сохранить письмо в браузере.')
     }

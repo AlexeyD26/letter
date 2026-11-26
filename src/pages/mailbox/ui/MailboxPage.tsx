@@ -1,17 +1,18 @@
 import { Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { Link, Navigate } from 'react-router'
 import { getEmailContact } from '../lib/getEmailContact'
 import { demoEmails } from '../model/demoEmails'
-import { folderTitles, type MailFolder } from '../model/mailFolders'
+import { folderTitles } from '../model/mailFolders'
+import { useMailboxRoute } from '../model/mailboxRoutes'
 import {
   getOutgoingEmails,
   loadOutgoingEmails,
   saveOutgoingEmail,
   type ComposeFields,
-  type OutgoingEmail,
   type OutgoingFolder,
 } from '../model/outgoingEmails'
-import { loadUnreadEmailIds, saveUnreadEmailIds } from '../model/unreadEmails'
+import { useUnreadEmails } from '../model/useUnreadEmails'
 import { ComposeDialog } from './ComposeDialog'
 import { EmailList } from './EmailList'
 import { EmailReader } from './EmailReader'
@@ -19,22 +20,27 @@ import styles from './MailboxPage.module.scss'
 import { MailboxSidebar } from './MailboxSidebar'
 
 export function MailboxPage() {
-  const [activeFolder, setActiveFolder] = useState<MailFolder>('inbox')
-  const [selectedEmailId, setSelectedEmailId] = useState<number | null>(null)
+  const route = useMailboxRoute()
+  const { activeFolder, itemId, searchQuery } = route
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
-  const [unreadEmailIds, setUnreadEmailIds] = useState(loadUnreadEmailIds)
-  const [searchQuery, setSearchQuery] = useState('')
   const [outgoing, setOutgoing] = useState(loadOutgoingEmails)
-  const [editingDraft, setEditingDraft] = useState<
-    OutgoingEmail | 'new' | null
-  >(null)
   const folderTitle = folderTitles[activeFolder]
   const folderEmails = [
     ...getOutgoingEmails(outgoing, activeFolder),
     ...demoEmails.filter((email) => email.folder === activeFolder),
   ]
-  const selectedEmail = folderEmails.find(
-    (email) => email.id === selectedEmailId,
+  const selectedEmail =
+    activeFolder === 'drafts'
+      ? undefined
+      : folderEmails.find((email) => String(email.id) === itemId)
+  const editingDraft =
+    activeFolder === 'drafts'
+      ? outgoing.drafts.find((draft) => String(draft.id) === itemId)
+      : undefined
+  const isComposing = itemId === 'new' || Boolean(editingDraft)
+  const isMissingEmail = itemId && !selectedEmail && !isComposing
+  const { unreadEmailIds, markUnread } = useUnreadEmails(
+    activeFolder === 'inbox' ? (selectedEmail?.id ?? null) : null,
   )
   const searchTerm = searchQuery.trim().toLowerCase()
   const visibleEmails = folderEmails.filter(
@@ -45,60 +51,29 @@ export function MailboxPage() {
   const emptyFolderMessage =
     activeFolder === 'drafts' ? 'Черновиков пока нет' : 'Писем пока нет'
 
-  useEffect(() => {
-    saveUnreadEmailIds(unreadEmailIds)
-  }, [unreadEmailIds])
-
   function updateSearch(query: string) {
-    setSearchQuery(query)
-    setSelectedEmailId(null)
     setFocusEmailId(null)
-  }
-
-  function selectFolder(folder: MailFolder) {
-    if (folder === activeFolder) {
-      setSelectedEmailId(null)
-      setFocusEmailId(null)
-      return
-    }
-
-    setActiveFolder(folder)
-    updateSearch('')
-  }
-
-  function openEmail(id: number) {
-    if (activeFolder === 'drafts') {
-      setEditingDraft(outgoing.drafts.find((draft) => draft.id === id) ?? null)
-      return
-    }
-
-    setSelectedEmailId(id)
-    setUnreadEmailIds((ids) =>
-      ids.includes(id) ? ids.filter((item) => item !== id) : ids,
-    )
+    route.updateSearch(query)
   }
 
   function closeEmail(id: number) {
     setFocusEmailId(id)
-    setSelectedEmailId(null)
-  }
-
-  function markEmailUnread(id: number) {
-    setUnreadEmailIds((ids) => (ids.includes(id) ? ids : [...ids, id]))
-    closeEmail(id)
+    route.closeItem()
   }
 
   function submitEmail(fields: ComposeFields, folder: OutgoingFolder) {
-    const draftId = editingDraft === 'new' ? undefined : editingDraft?.id
     try {
-      setOutgoing(saveOutgoingEmail(outgoing, fields, folder, draftId))
+      setOutgoing(saveOutgoingEmail(outgoing, fields, folder, editingDraft?.id))
     } catch {
       return false
     }
 
-    setActiveFolder(folder)
-    updateSearch('')
+    route.finishCompose(folder)
     return true
+  }
+
+  if (!route.validFolder) {
+    return <Navigate to="/inbox" replace />
   }
 
   return (
@@ -106,8 +81,8 @@ export function MailboxPage() {
       <MailboxSidebar
         activeFolder={activeFolder}
         unreadCount={unreadEmailIds.length}
-        onSelectFolder={selectFolder}
-        onCompose={() => setEditingDraft('new')}
+        searchQuery={searchQuery}
+        onCompose={route.startCompose}
       />
       <main className={styles.mailbox}>
         <header className={styles.header}>
@@ -127,13 +102,24 @@ export function MailboxPage() {
             />
           </div>
         </header>
-        {selectedEmail ? (
+        {isMissingEmail ? (
+          <div className={styles.missingEmail}>
+            <h2>Письмо не найдено</h2>
+            <Link to={route.listPath} replace>
+              К списку
+            </Link>
+          </div>
+        ) : selectedEmail ? (
           <EmailReader
+            key={selectedEmail.id}
             email={selectedEmail}
             onClose={() => closeEmail(selectedEmail.id)}
             onMarkUnread={
               activeFolder === 'inbox'
-                ? () => markEmailUnread(selectedEmail.id)
+                ? () => {
+                    markUnread(selectedEmail.id)
+                    closeEmail(selectedEmail.id)
+                  }
                 : undefined
             }
           />
@@ -144,15 +130,16 @@ export function MailboxPage() {
             emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
             unreadEmailIds={unreadEmailIds}
             focusEmailId={focusEmailId}
-            onOpen={openEmail}
+            searchQuery={searchQuery}
           />
         )}
       </main>
-      {editingDraft && (
+      {isComposing && (
         <ComposeDialog
-          draft={editingDraft === 'new' ? undefined : editingDraft}
+          key={itemId}
+          draft={editingDraft}
           onSubmit={submitEmail}
-          onClose={() => setEditingDraft(null)}
+          onClose={route.closeItem}
         />
       )}
     </div>

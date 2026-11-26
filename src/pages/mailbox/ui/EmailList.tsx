@@ -1,7 +1,10 @@
 import { Inbox } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import { formatEmailDate } from '../lib/formatEmailDate'
 import { getEmailContact } from '../lib/getEmailContact'
 import type { DemoEmail } from '../model/demoEmails'
+import { mailboxPath } from '../model/mailboxRoutes'
 import styles from './EmailList.module.scss'
 
 type EmailListProps = {
@@ -10,7 +13,7 @@ type EmailListProps = {
   folderTitle: string
   unreadEmailIds: number[]
   focusEmailId: number | null
-  onOpen: (id: number) => void
+  searchQuery: string
 }
 
 export function EmailList({
@@ -19,8 +22,14 @@ export function EmailList({
   folderTitle,
   unreadEmailIds,
   focusEmailId,
-  onOpen,
+  searchQuery,
 }: EmailListProps) {
+  const focusLink = useRef<HTMLAnchorElement>(null)
+
+  useEffect(() => {
+    focusLink.current?.focus()
+  }, [focusEmailId])
+
   if (emails.length === 0) {
     return (
       <div className={styles.emptyState}>
@@ -40,12 +49,12 @@ export function EmailList({
 
         return (
           <li key={email.id}>
-            <button
+            <Link
               className={styles.emailRow}
               data-unread={isUnread || undefined}
-              type="button"
-              autoFocus={focusEmailId === email.id}
-              onClick={() => onOpen(email.id)}
+              ref={focusEmailId === email.id ? focusLink : undefined}
+              to={mailboxPath(email.folder, email.id, searchQuery)}
+              state={{ fromMailbox: true, fromList: true }}
             >
               <span className={styles.emailSender}>
                 {isUnread && (
@@ -68,7 +77,7 @@ export function EmailList({
               <time className={styles.emailDate} dateTime={email.date}>
                 {formatEmailDate(email.date)}
               </time>
-            </button>
+            </Link>
           </li>
         )
       })}

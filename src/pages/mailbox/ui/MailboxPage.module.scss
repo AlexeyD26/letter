@@ -75,6 +75,19 @@
   }
 }
 
+.missingEmail {
+  padding: variables.$space-lg;
+
+  h2 {
+    margin: 0 0 variables.$space-sm;
+    font-size: 18px;
+  }
+
+  a {
+    color: variables.$color-accent;
+  }
+}
+
 @media (max-width: variables.$mobile-breakpoint) {
   .page {
     grid-template-columns: 1fr;

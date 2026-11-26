@@ -1,5 +1,7 @@
 import { FileText, Inbox, Mail, Plus, Send } from 'lucide-react'
+import { Link } from 'react-router'
 import { folderTitles, type MailFolder } from '../model/mailFolders'
+import { mailboxPath } from '../model/mailboxRoutes'
 import styles from './MailboxSidebar.module.scss'
 
 const folders = [
@@ -12,14 +14,14 @@ type MailboxSidebarProps = {
   activeFolder: MailFolder
   unreadCount: number
   onCompose: () => void
-  onSelectFolder: (folder: MailFolder) => void
+  searchQuery: string
 }
 
 export function MailboxSidebar({
   activeFolder,
   unreadCount,
   onCompose,
-  onSelectFolder,
+  searchQuery,
 }: MailboxSidebarProps) {
   return (
     <aside className={styles.sidebar}>
@@ -41,11 +43,14 @@ export function MailboxSidebar({
         <ul className={styles.folders}>
           {folders.map(({ id, Icon }) => (
             <li key={id}>
-              <button
+              <Link
                 className={styles.folder}
-                type="button"
                 aria-current={activeFolder === id ? 'page' : undefined}
-                onClick={() => onSelectFolder(id)}
+                to={mailboxPath(
+                  id,
+                  undefined,
+                  id === activeFolder ? searchQuery : '',
+                )}
               >
                 <Icon size={18} aria-hidden="true" />
                 {folderTitles[id]}
@@ -58,7 +63,7 @@ export function MailboxSidebar({
                     {unreadCount}
                   </span>
                 )}
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
