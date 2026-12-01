@@ -15,6 +15,7 @@ type MailboxSidebarProps = {
   unreadCount: number
   onCompose: () => void
   searchQuery: string
+  largeDemo: boolean
 }
 
 export function MailboxSidebar({
@@ -22,6 +23,7 @@ export function MailboxSidebar({
   unreadCount,
   onCompose,
   searchQuery,
+  largeDemo,
 }: MailboxSidebarProps) {
   return (
     <aside className={styles.sidebar}>
@@ -50,6 +52,7 @@ export function MailboxSidebar({
                   id,
                   undefined,
                   id === activeFolder ? searchQuery : '',
+                  largeDemo,
                 )}
               >
                 <Icon size={18} aria-hidden="true" />

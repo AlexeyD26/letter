@@ -10,9 +10,13 @@ export function mailboxPath(
   folder: MailFolder,
   itemId?: number | 'new',
   query = '',
+  largeDemo = false,
 ) {
   const path = itemId === undefined ? '/' + folder : '/' + folder + '/' + itemId
-  return query ? path + '?' + new URLSearchParams({ q: query }) : path
+  const params = new URLSearchParams()
+  if (query) params.set('q', query)
+  if (largeDemo) params.set('demo', 'large')
+  return params.size ? path + '?' + params : path
 }
 
 export function useMailboxRoute() {
@@ -29,14 +33,21 @@ export function useMailboxRoute() {
     folder !== undefined && Object.hasOwn(folderTitles, folder)
   const activeFolder = validFolder ? (folder as MailFolder) : 'inbox'
   const searchQuery = params.get('q') ?? ''
-  const listPath = mailboxPath(activeFolder, undefined, searchQuery)
+  const largeDemo = params.get('demo') === 'large'
+  const listPath = mailboxPath(activeFolder, undefined, searchQuery, largeDemo)
 
   function updateSearch(query: string) {
-    navigate(mailboxPath(activeFolder, undefined, query), { replace: true })
+    navigate(mailboxPath(activeFolder, undefined, query, largeDemo), {
+      replace: true,
+    })
+  }
+
+  function toggleLargeDemo() {
+    navigate(mailboxPath(activeFolder, undefined, searchQuery, !largeDemo))
   }
 
   function startCompose() {
-    navigate(mailboxPath(activeFolder, 'new', searchQuery), {
+    navigate(mailboxPath(activeFolder, 'new', searchQuery, largeDemo), {
       state: { fromMailbox: true, fromList: !itemId },
     })
   }
@@ -53,7 +64,7 @@ export function useMailboxRoute() {
     if (folder === activeFolder && !searchQuery && historyState?.fromList) {
       navigate(-1)
     } else {
-      navigate(mailboxPath(folder), { replace: true })
+      navigate(mailboxPath(folder, undefined, '', largeDemo), { replace: true })
     }
   }
 
@@ -62,6 +73,8 @@ export function useMailboxRoute() {
     validFolder,
     itemId,
     searchQuery,
+    largeDemo,
+    toggleLargeDemo,
     listPath,
     updateSearch,
     startCompose,

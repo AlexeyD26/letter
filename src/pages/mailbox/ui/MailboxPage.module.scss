@@ -29,6 +29,33 @@
   border-bottom: 1px solid variables.$color-border;
 }
 
+.titleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: variables.$space-sm;
+}
+
+.demoToggle {
+  padding: 6px variables.$space-sm;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius;
+  color: variables.$color-accent;
+  background: variables.$color-surface;
+  font-size: 13px;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: variables.$color-accent;
+    background: variables.$color-accent-light;
+  }
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: 2px;
+  }
+}
+
 .title {
   margin: 0;
   font-size: 22px;

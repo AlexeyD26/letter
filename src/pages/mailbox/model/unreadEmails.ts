@@ -1,4 +1,5 @@
 import { demoEmails } from './demoEmails'
+import { isExtraInboxId } from './largeInbox'
 
 const storageKey = 'letter.unreadEmailIds'
 const inboxEmails = demoEmails.filter((email) => email.folder === 'inbox')
@@ -16,9 +17,10 @@ export function loadUnreadEmailIds() {
       Array.isArray(savedIds) &&
       savedIds.every((id) => typeof id === 'number')
     ) {
-      return inboxEmails
-        .filter((email) => savedIds.includes(email.id))
-        .map((email) => email.id)
+      return [...new Set(savedIds)].filter(
+        (id) =>
+          isExtraInboxId(id) || inboxEmails.some((email) => email.id === id),
+      )
     }
   } catch {
     return initialUnreadIds

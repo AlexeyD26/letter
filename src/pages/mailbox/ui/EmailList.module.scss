@@ -6,6 +6,34 @@
   list-style: none;
 }
 
+.virtualViewport {
+  height: clamp(300px, 62dvh, 680px);
+  overflow-y: auto;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-accent;
+    outline-offset: -2px;
+  }
+}
+
+.virtualList {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.virtualRow {
+  position: absolute;
+  inset: 0 0 auto;
+
+  .emailRow {
+    height: 100%;
+    align-content: center;
+    padding-block: 10px;
+  }
+}
+
 .emailRow {
   display: grid;
   grid-template-columns: minmax(0, 176px) minmax(0, 1fr) auto;
