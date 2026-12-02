@@ -1,0 +1,64 @@
+@use '@/shared/styles/variables' as variables;
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px variables.$space-md;
+  min-height: 48px;
+  padding: 4px variables.$space-lg;
+  border-bottom: 1px solid variables.$color-border;
+  font-size: 13px;
+}
+
+.selectAll {
+  display: flex;
+  align-items: center;
+  gap: variables.$space-sm;
+  min-height: 36px;
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: variables.$color-accent;
+    cursor: inherit;
+  }
+}
+
+.status {
+  color: variables.$color-muted;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: variables.$space-sm;
+
+  button {
+    min-height: 32px;
+    padding: 4px variables.$space-sm;
+    border: 1px solid variables.$color-border;
+    border-radius: variables.$border-radius;
+    background: variables.$color-surface;
+    color: variables.$color-accent;
+    cursor: pointer;
+
+    &:hover {
+      background: variables.$color-accent-light;
+    }
+  }
+}
+
+.actions :is(input, button):focus-visible {
+  outline: 2px solid variables.$color-accent;
+  outline-offset: 2px;
+}
+
+@media (max-width: variables.$mobile-breakpoint) {
+  .actions {
+    padding-inline: variables.$space-md;
+    padding-block-end: 8px;
+  }
+}

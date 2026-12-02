@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { getEmailContact } from '../lib/getEmailContact'
 import { demoEmails } from '../model/demoEmails'
-import { createLargeInbox, isExtraInboxId } from '../model/largeInbox'
+import { createLargeInbox } from '../model/largeInbox'
 import { folderTitles } from '../model/mailFolders'
 import { useMailboxRoute } from '../model/mailboxRoutes'
 import {
@@ -15,11 +15,10 @@ import {
 } from '../model/outgoingEmails'
 import { useUnreadEmails } from '../model/useUnreadEmails'
 import { ComposeDialog } from './ComposeDialog'
-import { EmailList } from './EmailList'
 import { EmailReader } from './EmailReader'
 import styles from './MailboxPage.module.scss'
 import { MailboxSidebar } from './MailboxSidebar'
-import { VirtualEmailList } from './VirtualEmailList'
+import { MailboxList } from './MailboxList'
 
 export function MailboxPage() {
   const route = useMailboxRoute()
@@ -49,7 +48,7 @@ export function MailboxPage() {
       : undefined
   const isComposing = itemId === 'new' || Boolean(editingDraft)
   const isMissingEmail = itemId && !selectedEmail && !isComposing
-  const { unreadEmailIds, markUnread } = useUnreadEmails(
+  const { unreadEmailIds, setUnread } = useUnreadEmails(
     activeFolder === 'inbox' ? (selectedEmail?.id ?? null) : null,
   )
   const searchTerm = searchQuery.trim().toLowerCase()
@@ -92,8 +91,11 @@ export function MailboxPage() {
         activeFolder={activeFolder}
         unreadCount={
           largeDemo
-            ? unreadEmailIds.length
-            : unreadEmailIds.filter((id) => !isExtraInboxId(id)).length
+            ? unreadEmailIds.size
+            : demoEmails.filter(
+                (email) =>
+                  email.folder === 'inbox' && unreadEmailIds.has(email.id),
+              ).length
         }
         largeDemo={largeDemo}
         searchQuery={searchQuery}
@@ -144,37 +146,29 @@ export function MailboxPage() {
             onMarkUnread={
               activeFolder === 'inbox'
                 ? () => {
-                    markUnread(selectedEmail.id)
+                    setUnread([selectedEmail.id], true)
                     closeEmail(selectedEmail.id)
                   }
                 : undefined
             }
           />
-        ) : largeDemo &&
-          activeFolder === 'inbox' &&
-          visibleEmails.length > 0 ? (
-          <VirtualEmailList
+        ) : (
+          <MailboxList
             key={route.listPath}
+            activeFolder={activeFolder}
             emails={visibleEmails}
+            emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
             unreadEmailIds={unreadEmailIds}
             focusEmailId={focusEmailId}
             searchQuery={searchQuery}
+            largeDemo={largeDemo}
+            onSetUnread={setUnread}
             getInitialOffset={() =>
               scrollPositions.current.get(route.listPath) ?? 0
             }
             onScrollOffset={(offset) =>
               scrollPositions.current.set(route.listPath, offset)
             }
-          />
-        ) : (
-          <EmailList
-            emails={visibleEmails}
-            folderTitle={folderTitle}
-            emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
-            unreadEmailIds={unreadEmailIds}
-            focusEmailId={focusEmailId}
-            searchQuery={searchQuery}
-            largeDemo={largeDemo}
           />
         )}
       </main>

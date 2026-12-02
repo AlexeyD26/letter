@@ -6,11 +6,17 @@ import type { DemoEmail } from '../model/demoEmails'
 import { mailboxPath } from '../model/mailboxRoutes'
 import styles from './EmailList.module.scss'
 
+export type EmailSelection = {
+  ids: ReadonlySet<number>
+  onToggle: (id: number) => void
+}
+
 type EmailRowProps = {
   email: DemoEmail
   isUnread: boolean
   searchQuery: string
   largeDemo: boolean
+  selection?: EmailSelection
   linkRef?: Ref<HTMLAnchorElement>
 }
 
@@ -20,8 +26,9 @@ export function EmailRow({
   searchQuery,
   largeDemo,
   linkRef,
+  selection,
 }: EmailRowProps) {
-  return (
+  const link = (
     <Link
       className={styles.emailRow}
       data-unread={isUnread || undefined}
@@ -51,5 +58,28 @@ export function EmailRow({
         {formatEmailDate(email.date)}
       </time>
     </Link>
+  )
+
+  if (!selection) {
+    return link
+  }
+
+  const isSelected = selection.ids.has(email.id)
+
+  return (
+    <div
+      className={styles.rowWithSelection}
+      data-selected={isSelected || undefined}
+    >
+      <label className={styles.rowSelection}>
+        <input
+          type="checkbox"
+          aria-label={'Выбрать письмо «' + (email.subject || 'Без темы') + '»'}
+          checked={isSelected}
+          onChange={() => selection.onToggle(email.id)}
+        />
+      </label>
+      {link}
+    </div>
   )
 }

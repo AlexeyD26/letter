@@ -27,6 +27,7 @@
   position: absolute;
   inset: 0 0 auto;
 
+  .rowWithSelection,
   .emailRow {
     height: 100%;
     align-content: center;
@@ -58,6 +59,40 @@
   &:focus-visible {
     outline: 2px solid variables.$color-accent;
     outline-offset: -2px;
+  }
+}
+
+.rowWithSelection {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  border-bottom: 1px solid variables.$color-border;
+
+  &[data-selected] {
+    background-color: variables.$color-accent-light;
+  }
+
+  .emailRow {
+    padding-inline-start: 0;
+    border-bottom: 0;
+  }
+}
+
+.rowSelection {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: variables.$color-accent;
+    cursor: inherit;
+
+    &:focus-visible {
+      outline: 2px solid variables.$color-accent;
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -144,6 +179,10 @@
 }
 
 @media (max-width: variables.$mobile-breakpoint) {
+  .rowWithSelection {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
   .emailRow {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:

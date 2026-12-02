@@ -1,13 +1,14 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import type { DemoEmail } from '../model/demoEmails'
 import styles from './EmailList.module.scss'
-import { EmailRow } from './EmailRow'
+import { EmailRow, type EmailSelection } from './EmailRow'
 
 type VirtualEmailListProps = {
   emails: DemoEmail[]
-  unreadEmailIds: number[]
+  unreadEmailIds: ReadonlySet<number>
   focusEmailId: number | null
+  selection?: EmailSelection
   searchQuery: string
   getInitialOffset: () => number
   onScrollOffset: (offset: number) => void
@@ -17,11 +18,22 @@ export function VirtualEmailList({
   emails,
   unreadEmailIds,
   focusEmailId,
+  selection,
   searchQuery,
   getInitialOffset,
   onScrollOffset,
 }: VirtualEmailListProps) {
   const viewport = useRef<HTMLDivElement>(null)
+  const restoredFocus = useRef<number | null>(null)
+  const restoreFocus = useCallback(
+    (link: HTMLAnchorElement | null) => {
+      if (link && restoredFocus.current !== focusEmailId) {
+        restoredFocus.current = focusEmailId
+        link.focus({ preventScroll: true })
+      }
+    },
+    [focusEmailId],
+  )
   const virtualizer = useVirtualizer({
     count: emails.length,
     getScrollElement: () => viewport.current,
@@ -62,14 +74,11 @@ export function VirtualEmailList({
             >
               <EmailRow
                 email={email}
-                isUnread={unreadEmailIds.includes(email.id)}
+                isUnread={unreadEmailIds.has(email.id)}
+                selection={selection}
                 searchQuery={searchQuery}
                 largeDemo
-                linkRef={
-                  focusEmailId === email.id
-                    ? (link) => link?.focus({ preventScroll: true })
-                    : undefined
-                }
+                linkRef={focusEmailId === email.id ? restoreFocus : undefined}
               />
             </li>
           )

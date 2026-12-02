@@ -1,15 +1,16 @@
 import { Inbox } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { DemoEmail } from '../model/demoEmails'
-import { EmailRow } from './EmailRow'
+import { EmailRow, type EmailSelection } from './EmailRow'
 import styles from './EmailList.module.scss'
 
 type EmailListProps = {
   emails: DemoEmail[]
   emptyMessage: string
   folderTitle: string
-  unreadEmailIds: number[]
+  unreadEmailIds: ReadonlySet<number>
   focusEmailId: number | null
+  selection?: EmailSelection
   searchQuery: string
   largeDemo: boolean
 }
@@ -20,6 +21,7 @@ export function EmailList({
   folderTitle,
   unreadEmailIds,
   focusEmailId,
+  selection,
   searchQuery,
   largeDemo,
 }: EmailListProps) {
@@ -46,10 +48,9 @@ export function EmailList({
         <li key={email.id}>
           <EmailRow
             email={email}
-            isUnread={
-              email.folder === 'inbox' && unreadEmailIds.includes(email.id)
-            }
+            isUnread={email.folder === 'inbox' && unreadEmailIds.has(email.id)}
             linkRef={focusEmailId === email.id ? focusLink : undefined}
+            selection={selection}
             searchQuery={searchQuery}
             largeDemo={largeDemo}
           />

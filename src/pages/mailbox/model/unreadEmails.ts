@@ -29,9 +29,9 @@ export function loadUnreadEmailIds() {
   return initialUnreadIds
 }
 
-export function saveUnreadEmailIds(ids: number[]) {
+export function saveUnreadEmailIds(ids: ReadonlySet<number>) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(ids))
+    localStorage.setItem(storageKey, JSON.stringify([...ids]))
   } catch {
     return
   }
