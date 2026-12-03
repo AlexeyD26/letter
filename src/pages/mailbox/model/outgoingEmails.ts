@@ -1,5 +1,4 @@
-import type { DemoEmail } from './demoEmails'
-import type { MailFolder } from './mailFolders'
+import type { DemoEmail, MailFolder } from '@/entities/mailbox'
 
 export type ComposeFields = {
   recipient: string

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { formatEmailDate } from '../lib/formatEmailDate'
 import { getEmailContact } from '../lib/getEmailContact'
-import type { DemoEmail } from '../model/demoEmails'
+import type { DemoEmail } from '@/entities/mailbox'
 import styles from './EmailReader.module.scss'
 
 type EmailReaderProps = {

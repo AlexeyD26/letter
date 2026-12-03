@@ -1,6 +1,6 @@
 import { Inbox } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import type { DemoEmail } from '../model/demoEmails'
+import type { DemoEmail } from '@/entities/mailbox'
 import { EmailRow, type EmailSelection } from './EmailRow'
 import styles from './EmailList.module.scss'
 

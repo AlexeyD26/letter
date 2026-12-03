@@ -4,7 +4,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router'
-import { folderTitles, type MailFolder } from './mailFolders'
+import { folderTitles, type MailFolder } from '@/entities/mailbox'
 
 export function mailboxPath(
   folder: MailFolder,

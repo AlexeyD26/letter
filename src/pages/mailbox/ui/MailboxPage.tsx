@@ -1,10 +1,14 @@
 import { Search } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { Link, Navigate } from 'react-router'
+import {
+  createLargeInbox,
+  demoEmails,
+  folderTitles,
+  readStatusChanged,
+} from '@/entities/mailbox'
 import { getEmailContact } from '../lib/getEmailContact'
-import { demoEmails } from '../model/demoEmails'
-import { createLargeInbox } from '../model/largeInbox'
-import { folderTitles } from '../model/mailFolders'
 import { useMailboxRoute } from '../model/mailboxRoutes'
 import {
   getOutgoingEmails,
@@ -13,7 +17,6 @@ import {
   type ComposeFields,
   type OutgoingFolder,
 } from '../model/outgoingEmails'
-import { useUnreadEmails } from '../model/useUnreadEmails'
 import { ComposeDialog } from './ComposeDialog'
 import { EmailReader } from './EmailReader'
 import styles from './MailboxPage.module.scss'
@@ -22,6 +25,7 @@ import { MailboxList } from './MailboxList'
 
 export function MailboxPage() {
   const route = useMailboxRoute()
+  const dispatch = useDispatch()
   const { activeFolder, itemId, searchQuery, largeDemo } = route
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
   const [outgoing, setOutgoing] = useState(loadOutgoingEmails)
@@ -48,9 +52,14 @@ export function MailboxPage() {
       : undefined
   const isComposing = itemId === 'new' || Boolean(editingDraft)
   const isMissingEmail = itemId && !selectedEmail && !isComposing
-  const { unreadEmailIds, setUnread } = useUnreadEmails(
-    activeFolder === 'inbox' ? (selectedEmail?.id ?? null) : null,
-  )
+  const openedInboxId = activeFolder === 'inbox' ? selectedEmail?.id : undefined
+
+  useEffect(() => {
+    if (openedInboxId !== undefined) {
+      dispatch(readStatusChanged({ ids: [openedInboxId], unread: false }))
+    }
+  }, [dispatch, openedInboxId])
+
   const searchTerm = searchQuery.trim().toLowerCase()
   const visibleEmails = folderEmails.filter(
     (email) =>
@@ -89,14 +98,6 @@ export function MailboxPage() {
     <div className={styles.page}>
       <MailboxSidebar
         activeFolder={activeFolder}
-        unreadCount={
-          largeDemo
-            ? unreadEmailIds.size
-            : demoEmails.filter(
-                (email) =>
-                  email.folder === 'inbox' && unreadEmailIds.has(email.id),
-              ).length
-        }
         largeDemo={largeDemo}
         searchQuery={searchQuery}
         onCompose={route.startCompose}
@@ -146,7 +147,12 @@ export function MailboxPage() {
             onMarkUnread={
               activeFolder === 'inbox'
                 ? () => {
-                    setUnread([selectedEmail.id], true)
+                    dispatch(
+                      readStatusChanged({
+                        ids: [selectedEmail.id],
+                        unread: true,
+                      }),
+                    )
                     closeEmail(selectedEmail.id)
                   }
                 : undefined
@@ -158,11 +164,9 @@ export function MailboxPage() {
             activeFolder={activeFolder}
             emails={visibleEmails}
             emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
-            unreadEmailIds={unreadEmailIds}
             focusEmailId={focusEmailId}
             searchQuery={searchQuery}
             largeDemo={largeDemo}
-            onSetUnread={setUnread}
             getInitialOffset={() =>
               scrollPositions.current.get(route.listPath) ?? 0
             }

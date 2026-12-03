@@ -1,6 +1,12 @@
 import { FileText, Inbox, Mail, Plus, Send } from 'lucide-react'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router'
-import { folderTitles, type MailFolder } from '../model/mailFolders'
+import {
+  folderTitles,
+  selectRegularUnreadCount,
+  selectTotalUnreadCount,
+  type MailFolder,
+} from '@/entities/mailbox'
 import { mailboxPath } from '../model/mailboxRoutes'
 import styles from './MailboxSidebar.module.scss'
 
@@ -12,7 +18,6 @@ const folders = [
 
 type MailboxSidebarProps = {
   activeFolder: MailFolder
-  unreadCount: number
   onCompose: () => void
   searchQuery: string
   largeDemo: boolean
@@ -20,11 +25,14 @@ type MailboxSidebarProps = {
 
 export function MailboxSidebar({
   activeFolder,
-  unreadCount,
   onCompose,
   searchQuery,
   largeDemo,
 }: MailboxSidebarProps) {
+  const unreadCount = useSelector(
+    largeDemo ? selectTotalUnreadCount : selectRegularUnreadCount,
+  )
+
   return (
     <aside className={styles.sidebar}>
       <div className={styles.logo}>

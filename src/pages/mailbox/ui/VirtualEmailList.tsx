@@ -1,6 +1,6 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useRef } from 'react'
-import type { DemoEmail } from '../model/demoEmails'
+import type { DemoEmail } from '@/entities/mailbox'
 import styles from './EmailList.module.scss'
 import { EmailRow, type EmailSelection } from './EmailRow'
 

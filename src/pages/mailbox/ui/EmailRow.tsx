@@ -2,7 +2,7 @@ import type { Ref } from 'react'
 import { Link } from 'react-router'
 import { formatEmailDate } from '../lib/formatEmailDate'
 import { getEmailContact } from '../lib/getEmailContact'
-import type { DemoEmail } from '../model/demoEmails'
+import type { DemoEmail } from '@/entities/mailbox'
 import { mailboxPath } from '../model/mailboxRoutes'
 import styles from './EmailList.module.scss'
 

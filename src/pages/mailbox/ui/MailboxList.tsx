@@ -1,6 +1,12 @@
 import { useState } from 'react'
-import type { DemoEmail } from '../model/demoEmails'
-import { folderTitles, type MailFolder } from '../model/mailFolders'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  folderTitles,
+  readStatusChanged,
+  selectUnreadEmailIds,
+  type DemoEmail,
+  type MailFolder,
+} from '@/entities/mailbox'
 import { BulkEmailActions } from './BulkEmailActions'
 import { EmailList } from './EmailList'
 import { VirtualEmailList } from './VirtualEmailList'
@@ -9,11 +15,9 @@ type MailboxListProps = {
   activeFolder: MailFolder
   emails: DemoEmail[]
   emptyMessage: string
-  unreadEmailIds: ReadonlySet<number>
   focusEmailId: number | null
   searchQuery: string
   largeDemo: boolean
-  onSetUnread: (ids: Iterable<number>, unread: boolean) => void
   getInitialOffset: () => number
   onScrollOffset: (offset: number) => void
 }
@@ -22,14 +26,14 @@ export function MailboxList({
   activeFolder,
   emails,
   emptyMessage,
-  unreadEmailIds,
   focusEmailId,
   searchQuery,
   largeDemo,
-  onSetUnread,
   getInitialOffset,
   onScrollOffset,
 }: MailboxListProps) {
+  const dispatch = useDispatch()
+  const unreadEmailIds = useSelector(selectUnreadEmailIds)
   const [selectedIds, setSelectedIds] = useState(() => new Set<number>())
   const [announcement, setAnnouncement] = useState('')
   const isInbox = activeFolder === 'inbox'
@@ -50,7 +54,7 @@ export function MailboxList({
   }
 
   function applyReadStatus(unread: boolean) {
-    onSetUnread(selectedIds, unread)
+    dispatch(readStatusChanged({ ids: [...selectedIds], unread }))
     setAnnouncement(
       (unread ? 'Отмечено непрочитанными: ' : 'Отмечено прочитанными: ') +
         selectedIds.size.toLocaleString('ru-RU'),
