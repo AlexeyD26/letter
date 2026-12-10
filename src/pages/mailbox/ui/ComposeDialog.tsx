@@ -8,7 +8,7 @@ import styles from './ComposeDialog.module.scss'
 
 type ComposeDialogProps = {
   draft?: OutgoingEmail
-  onSubmit: (fields: ComposeFields, folder: OutgoingFolder) => boolean
+  onSubmit: (fields: ComposeFields, folder: OutgoingFolder) => Promise<void>
   onClose: () => void
 }
 
@@ -22,6 +22,7 @@ export function ComposeDialog({
   const [subject, setSubject] = useState(draft?.subject ?? '')
   const [body, setBody] = useState(draft?.body ?? '')
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const isEmpty = !recipient.trim() && !subject.trim() && !body.trim()
 
   useEffect(() => {
@@ -31,12 +32,14 @@ export function ComposeDialog({
   }, [])
 
   function closeDialog() {
+    if (isSaving) return
     dialogRef.current?.close()
     onClose()
   }
 
-  function submitEmail(event: FormEvent<HTMLFormElement>) {
+  async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSaving) return
     const submitter = (event.nativeEvent as SubmitEvent).submitter
     const folder =
       submitter?.getAttribute('value') === 'sent' ? 'sent' : 'drafts'
@@ -55,10 +58,17 @@ export function ComposeDialog({
       return
     }
 
-    if (onSubmit(fields, folder)) {
+    setError('')
+    setIsSaving(true)
+    try {
+      await onSubmit(fields, folder)
       dialogRef.current?.close()
-    } else {
-      setError('Не удалось сохранить письмо в браузере.')
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : 'Не удалось сохранить письмо.',
+      )
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -84,6 +94,7 @@ export function ComposeDialog({
           <input
             type="email"
             required
+            disabled={isSaving}
             value={recipient}
             onChange={(event) => setRecipient(event.target.value)}
           />
@@ -93,6 +104,7 @@ export function ComposeDialog({
           <input
             type="text"
             required
+            disabled={isSaving}
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
           />
@@ -102,6 +114,7 @@ export function ComposeDialog({
           <textarea
             rows={5}
             required
+            disabled={isSaving}
             value={body}
             onChange={(event) => setBody(event.target.value)}
           />
@@ -112,7 +125,12 @@ export function ComposeDialog({
           </p>
         )}
         <div className={styles.actions}>
-          <button className={styles.cancel} type="button" onClick={closeDialog}>
+          <button
+            className={styles.cancel}
+            type="button"
+            disabled={isSaving}
+            onClick={closeDialog}
+          >
             Отмена
           </button>
           <button
@@ -120,11 +138,16 @@ export function ComposeDialog({
             type="submit"
             value="drafts"
             formNoValidate
-            disabled={isEmpty}
+            disabled={isEmpty || isSaving}
           >
             Сохранить черновик
           </button>
-          <button className={styles.send} type="submit" value="sent">
+          <button
+            className={styles.send}
+            type="submit"
+            value="sent"
+            disabled={isSaving}
+          >
             Отправить
           </button>
         </div>

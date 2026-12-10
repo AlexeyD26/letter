@@ -1,5 +1,4 @@
 import { Inbox } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import type { DemoEmail } from '@/entities/mailbox'
 import { EmailRow, type EmailSelection } from './EmailRow'
 import styles from './EmailList.module.scss'
@@ -10,6 +9,7 @@ type EmailListProps = {
   folderTitle: string
   unreadEmailIds: ReadonlySet<number>
   focusEmailId: number | null
+  restoreFocus: (link: HTMLAnchorElement | null) => void
   selection?: EmailSelection
   searchQuery: string
   largeDemo: boolean
@@ -21,16 +21,11 @@ export function EmailList({
   folderTitle,
   unreadEmailIds,
   focusEmailId,
+  restoreFocus,
   selection,
   searchQuery,
   largeDemo,
 }: EmailListProps) {
-  const focusLink = useRef<HTMLAnchorElement>(null)
-
-  useEffect(() => {
-    focusLink.current?.focus()
-  }, [focusEmailId])
-
   if (emails.length === 0) {
     return (
       <div className={styles.emptyState}>
@@ -49,7 +44,7 @@ export function EmailList({
           <EmailRow
             email={email}
             isUnread={email.folder === 'inbox' && unreadEmailIds.has(email.id)}
-            linkRef={focusEmailId === email.id ? focusLink : undefined}
+            linkRef={focusEmailId === email.id ? restoreFocus : undefined}
             selection={selection}
             searchQuery={searchQuery}
             largeDemo={largeDemo}

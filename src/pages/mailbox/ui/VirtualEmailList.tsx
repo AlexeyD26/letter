@@ -8,6 +8,7 @@ type VirtualEmailListProps = {
   emails: DemoEmail[]
   unreadEmailIds: ReadonlySet<number>
   focusEmailId: number | null
+  restoreFocus: (link: HTMLAnchorElement | null) => void
   selection?: EmailSelection
   searchQuery: string
   getInitialOffset: () => number
@@ -18,27 +19,19 @@ export function VirtualEmailList({
   emails,
   unreadEmailIds,
   focusEmailId,
+  restoreFocus,
   selection,
   searchQuery,
   getInitialOffset,
   onScrollOffset,
 }: VirtualEmailListProps) {
   const viewport = useRef<HTMLDivElement>(null)
-  const restoredFocus = useRef<number | null>(null)
-  const restoreFocus = useCallback(
-    (link: HTMLAnchorElement | null) => {
-      if (link && restoredFocus.current !== focusEmailId) {
-        restoredFocus.current = focusEmailId
-        link.focus({ preventScroll: true })
-      }
-    },
-    [focusEmailId],
-  )
+  const getItemKey = useCallback((index: number) => emails[index].id, [emails])
   const virtualizer = useVirtualizer({
     count: emails.length,
     getScrollElement: () => viewport.current,
     estimateSize: () => 96,
-    getItemKey: (index) => emails[index].id,
+    getItemKey,
     initialOffset: getInitialOffset,
     overscan: 6,
     useFlushSync: false,

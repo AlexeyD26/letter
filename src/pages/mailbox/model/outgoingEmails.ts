@@ -1,4 +1,5 @@
 import type { DemoEmail, MailFolder } from '@/entities/mailbox'
+import { withStorageLock } from '@/shared/lib/withStorageLock'
 
 export type ComposeFields = {
   recipient: string
@@ -76,24 +77,48 @@ export function getOutgoingEmails(
 }
 
 export function saveOutgoingEmail(
-  outgoing: OutgoingEmails,
   fields: ComposeFields,
   folder: OutgoingFolder,
-  draftId?: number,
-): OutgoingEmails {
-  const id =
-    draftId ??
-    [...outgoing.drafts, ...outgoing.sent].reduce(
-      (next, email) => Math.max(next, email.id + 1),
-      Date.now(),
-    )
-  const email = { ...fields, id, date: new Date().toISOString() }
-  const remainingDrafts = outgoing.drafts.filter((draft) => draft.id !== id)
-  const updated =
-    folder === 'drafts'
-      ? { ...outgoing, drafts: [email, ...remainingDrafts] }
-      : { drafts: remainingDrafts, sent: [email, ...outgoing.sent] }
+  expectedDraft?: OutgoingEmail,
+): Promise<OutgoingEmails> {
+  return withStorageLock(storageKey, () => {
+    const outgoing = loadOutgoingEmails()
+    const draftId = expectedDraft?.id
 
-  localStorage.setItem(storageKey, JSON.stringify(updated))
-  return updated
+    if (expectedDraft) {
+      const current = outgoing.drafts.find((draft) => draft.id === draftId)
+      if (
+        !current ||
+        current.date !== expectedDraft.date ||
+        current.recipient !== expectedDraft.recipient ||
+        current.subject !== expectedDraft.subject ||
+        current.body !== expectedDraft.body
+      ) {
+        throw new Error(
+          'Черновик изменился в другой вкладке. Скопируй свой текст и обнови страницу.',
+        )
+      }
+    }
+
+    const id =
+      draftId ??
+      [...outgoing.drafts, ...outgoing.sent].reduce(
+        (next, email) => Math.max(next, email.id + 1),
+        Date.now(),
+      )
+    const email = { ...fields, id, date: new Date().toISOString() }
+    const remainingDrafts = outgoing.drafts.filter((draft) => draft.id !== id)
+    const updated =
+      folder === 'drafts'
+        ? { ...outgoing, drafts: [email, ...remainingDrafts] }
+        : { drafts: remainingDrafts, sent: [email, ...outgoing.sent] }
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated))
+    } catch {
+      throw new Error('Не удалось сохранить письмо в браузере.')
+    }
+
+    return updated
+  })
 }

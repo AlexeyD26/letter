@@ -1,7 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit'
 import {
   loadUnreadEmailIds,
-  saveUnreadEmailIds,
+  syncUnreadIds,
+  unreadEmailStorageKey,
   unreadEmailsReducer,
 } from '@/entities/mailbox'
 
@@ -11,13 +12,11 @@ export const store = configureStore({
   devTools: import.meta.env.DEV,
 })
 
-let savedIds = store.getState().unreadEmails.ids
-
-store.subscribe(() => {
-  const { ids } = store.getState().unreadEmails
-
-  if (ids !== savedIds) {
-    saveUnreadEmailIds(ids)
-    savedIds = ids
+window.addEventListener('storage', (event) => {
+  if (
+    event.storageArea === localStorage &&
+    (event.key === unreadEmailStorageKey || event.key === null)
+  ) {
+    store.dispatch(syncUnreadIds())
   }
 })

@@ -1,9 +1,11 @@
 export { demoEmails, type DemoEmail } from './model/demoEmails'
 export { createLargeInbox } from './model/largeInbox'
 export { folderTitles, type MailFolder } from './model/mailFolders'
-export { loadUnreadEmailIds, saveUnreadEmailIds } from './model/unreadEmails'
+export { loadUnreadEmailIds, unreadEmailStorageKey } from './model/unreadEmails'
 export {
-  readStatusChanged,
+  syncUnreadIds,
+  updateReadStatus,
+  type UnreadDispatch,
   selectRegularUnreadCount,
   selectTotalUnreadCount,
   selectUnreadEmailIds,

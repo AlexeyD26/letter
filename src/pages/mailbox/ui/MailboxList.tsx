@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   folderTitles,
-  readStatusChanged,
+  updateReadStatus,
+  type UnreadDispatch,
   selectUnreadEmailIds,
   type DemoEmail,
   type MailFolder,
@@ -16,6 +17,7 @@ type MailboxListProps = {
   emails: DemoEmail[]
   emptyMessage: string
   focusEmailId: number | null
+  restoreFocus: (link: HTMLAnchorElement | null) => void
   searchQuery: string
   largeDemo: boolean
   getInitialOffset: () => number
@@ -27,12 +29,13 @@ export function MailboxList({
   emails,
   emptyMessage,
   focusEmailId,
+  restoreFocus,
   searchQuery,
   largeDemo,
   getInitialOffset,
   onScrollOffset,
 }: MailboxListProps) {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch<UnreadDispatch>()
   const unreadEmailIds = useSelector(selectUnreadEmailIds)
   const [selectedIds, setSelectedIds] = useState(() => new Set<number>())
   const [announcement, setAnnouncement] = useState('')
@@ -54,7 +57,7 @@ export function MailboxList({
   }
 
   function applyReadStatus(unread: boolean) {
-    dispatch(readStatusChanged({ ids: [...selectedIds], unread }))
+    dispatch(updateReadStatus({ ids: [...selectedIds], unread }))
     setAnnouncement(
       (unread ? 'Отмечено непрочитанными: ' : 'Отмечено прочитанными: ') +
         selectedIds.size.toLocaleString('ru-RU'),
@@ -66,6 +69,7 @@ export function MailboxList({
     emails,
     unreadEmailIds,
     focusEmailId,
+    restoreFocus,
     selection: isInbox
       ? { ids: selectedIds, onToggle: toggleEmail }
       : undefined,

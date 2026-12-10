@@ -1,16 +1,16 @@
 import { demoEmails } from './demoEmails'
 import { isExtraInboxId } from './largeInbox'
 
-const storageKey = 'letter.unreadEmailIds'
+export const unreadEmailStorageKey = 'letter.unreadEmailIds'
 const inboxEmails = demoEmails.filter((email) => email.folder === 'inbox')
 const initialUnreadIds = inboxEmails
   .filter((email) => email.unread)
   .map((email) => email.id)
 
-export function loadUnreadEmailIds() {
+export function loadUnreadEmailIds(fallback = initialUnreadIds) {
   try {
     const savedIds: unknown = JSON.parse(
-      localStorage.getItem(storageKey) ?? 'null',
+      localStorage.getItem(unreadEmailStorageKey) ?? 'null',
     )
 
     if (
@@ -23,7 +23,7 @@ export function loadUnreadEmailIds() {
       )
     }
   } catch {
-    return initialUnreadIds
+    return fallback
   }
 
   return initialUnreadIds
@@ -31,7 +31,7 @@ export function loadUnreadEmailIds() {
 
 export function saveUnreadEmailIds(ids: readonly number[]) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(ids))
+    localStorage.setItem(unreadEmailStorageKey, JSON.stringify(ids))
   } catch {
     return
   }

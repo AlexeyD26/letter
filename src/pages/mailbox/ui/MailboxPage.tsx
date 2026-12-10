@@ -1,12 +1,13 @@
 import { Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Link, Navigate } from 'react-router'
 import {
   createLargeInbox,
   demoEmails,
   folderTitles,
-  readStatusChanged,
+  updateReadStatus,
+  type UnreadDispatch,
 } from '@/entities/mailbox'
 import { getEmailContact } from '../lib/getEmailContact'
 import { useMailboxRoute } from '../model/mailboxRoutes'
@@ -25,7 +26,7 @@ import { MailboxList } from './MailboxList'
 
 export function MailboxPage() {
   const route = useMailboxRoute()
-  const dispatch = useDispatch()
+  const dispatch = useDispatch<UnreadDispatch>()
   const { activeFolder, itemId, searchQuery, largeDemo } = route
   const [focusEmailId, setFocusEmailId] = useState<number | null>(null)
   const [outgoing, setOutgoing] = useState(loadOutgoingEmails)
@@ -38,10 +39,10 @@ export function MailboxPage() {
         : demoEmails.filter((email) => email.folder === activeFolder),
     [activeFolder, largeDemo],
   )
-  const folderEmails = [
-    ...getOutgoingEmails(outgoing, activeFolder),
-    ...demoFolderEmails,
-  ]
+  const folderEmails = useMemo(
+    () => [...getOutgoingEmails(outgoing, activeFolder), ...demoFolderEmails],
+    [outgoing, activeFolder, demoFolderEmails],
+  )
   const selectedEmail =
     activeFolder === 'drafts'
       ? undefined
@@ -56,15 +57,21 @@ export function MailboxPage() {
 
   useEffect(() => {
     if (openedInboxId !== undefined) {
-      dispatch(readStatusChanged({ ids: [openedInboxId], unread: false }))
+      dispatch(updateReadStatus({ ids: [openedInboxId], unread: false }))
     }
   }, [dispatch, openedInboxId])
 
   const searchTerm = searchQuery.trim().toLowerCase()
-  const visibleEmails = folderEmails.filter(
-    (email) =>
-      getEmailContact(email).toLowerCase().includes(searchTerm) ||
-      email.subject.toLowerCase().includes(searchTerm),
+  const visibleEmails = useMemo(
+    () =>
+      searchTerm
+        ? folderEmails.filter(
+            (email) =>
+              getEmailContact(email).toLowerCase().includes(searchTerm) ||
+              email.subject.toLowerCase().includes(searchTerm),
+          )
+        : folderEmails,
+    [folderEmails, searchTerm],
   )
   const emptyFolderMessage =
     activeFolder === 'drafts' ? 'Черновиков пока нет' : 'Писем пока нет'
@@ -74,20 +81,24 @@ export function MailboxPage() {
     route.updateSearch(query)
   }
 
+  const restoreFocus = useCallback(
+    (link: HTMLAnchorElement | null) => {
+      if (link) {
+        link.focus({ preventScroll: largeDemo && activeFolder === 'inbox' })
+        setFocusEmailId(null)
+      }
+    },
+    [largeDemo, activeFolder],
+  )
+
   function closeEmail(id: number) {
-    setFocusEmailId(id)
+    setFocusEmailId(visibleEmails.some((email) => email.id === id) ? id : null)
     route.closeItem()
   }
 
-  function submitEmail(fields: ComposeFields, folder: OutgoingFolder) {
-    try {
-      setOutgoing(saveOutgoingEmail(outgoing, fields, folder, editingDraft?.id))
-    } catch {
-      return false
-    }
-
+  async function submitEmail(fields: ComposeFields, folder: OutgoingFolder) {
+    setOutgoing(await saveOutgoingEmail(fields, folder, editingDraft))
     route.finishCompose(folder)
-    return true
   }
 
   if (!route.validFolder) {
@@ -148,7 +159,7 @@ export function MailboxPage() {
               activeFolder === 'inbox'
                 ? () => {
                     dispatch(
-                      readStatusChanged({
+                      updateReadStatus({
                         ids: [selectedEmail.id],
                         unread: true,
                       }),
@@ -165,6 +176,7 @@ export function MailboxPage() {
             emails={visibleEmails}
             emptyMessage={searchTerm ? 'Ничего не найдено' : emptyFolderMessage}
             focusEmailId={focusEmailId}
+            restoreFocus={restoreFocus}
             searchQuery={searchQuery}
             largeDemo={largeDemo}
             getInitialOffset={() =>
